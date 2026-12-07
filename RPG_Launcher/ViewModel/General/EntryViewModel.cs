@@ -82,9 +82,11 @@ namespace RPG_Launcher.ViewModel.General
             MessageBrush = infoBrush;
             StatusMessage = "Connecting to the login API...";
 
-            // Ping the server 
-            int pingStatus = await LoginApiService.PingServer();
-            if (pingStatus == -1)
+            // Ping the server, waiting a minimum of 1 second before showing result.
+            var pingTask = LoginApiService.PingServer();
+            await Task.WhenAll(pingTask, Task.Delay(1000));
+            bool result = await pingTask;
+            if (!result)
             {
                 MessageBrush = errorBrush;
                 StatusMessage = "Failed to connect to the login API. Please try again later.";

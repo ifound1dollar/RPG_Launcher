@@ -33,22 +33,23 @@ namespace RPG_Launcher.Model
         };
 
         /// <summary>
-        /// Pings the API to determine whether the server is online. Returns a status code describing the success or
+        /// Pings the API to determine whether the server is online. Returns a boolean describing the success or
         ///  failure of the ping.
         /// </summary>
-        /// <returns> A status code describing the request result. 0 for success, -1 for server offline or other exception. </returns>
-        public static async Task<int> PingServer()
+        /// <returns> A status code describing the request result; true for success, false for server offline or other exception. </returns>
+        public static async Task<bool> PingServer()
         {
             try
             {
                 // The HTTP request will throw an HttpRequestException if the server is offline. Thus, we can directly return 0.
                 using HttpResponseMessage response = await _httpClient.GetAsync("ping");
-                return 0;
+                if (response.StatusCode == HttpStatusCode.OK) return true;
+                else return false;
             }
             catch (Exception ex)
             {
                 Trace.WriteLine(ex.Message);
-                return -1;
+                return false;
             }
         }
 
